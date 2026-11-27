@@ -33,6 +33,7 @@ suspend fun Index.toDescriptor(vendor: Vendor): IndexDescriptor {
                 name = column.sqlName(vendor),
                 ordinalPosition = index + 1,
                 ascending = true,
+                isExpression = column !is TableColumn<*, *>,
             )
         },
     )
@@ -110,5 +111,15 @@ suspend fun Collection<Table>.toSchemaDescriptor(schemaName: String, vendor: Ven
 private suspend fun SqlValue<*, *>.sqlName(vendor: Vendor): String {
     if (this is TableColumn<*, *>)
         return name
-    return getSql(vendor).first
+    val sources = mutableSetOf<SqlDataSource>()
+    collectReferencedSources(sources)
+    val aliases = sources.associateWith { it.sqlPseudo }
+    try {
+        sources.forEach { it.sqlPseudo = null }
+        val (sql, params) = getSql(vendor)
+        require(params.isEmpty()) { "Index expressions cannot contain SQL parameters" }
+        return sql
+    } finally {
+        aliases.forEach { (source, alias) -> source.sqlPseudo = alias }
+    }
 }

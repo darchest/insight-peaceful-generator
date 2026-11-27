@@ -42,7 +42,7 @@ object SchemaDdl {
             builder.append("CREATE INDEX IF NOT EXISTS ")
         builder.append("\"", index.name, "\" ON \"", tableName, "\" (")
         val columns = index.columns.sortedBy { it.ordinalPosition }
-        builder.append(columns.joinToString(", ") { "\"${it.name}\"" })
+        builder.append(columns.joinToString(", ") { if (it.isExpression) "(${it.name})" else quoteIdentifier(it.name) })
         builder.append(");")
         return builder.toString()
     }

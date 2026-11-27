@@ -41,6 +41,7 @@ data class IndexColumnDescriptor(
     val name: String,
     val ordinalPosition: Int,
     val ascending: Boolean,
+    val isExpression: Boolean = false,
 )
 
 data class PrimaryKeyDescriptor(
